@@ -49,6 +49,7 @@ def analizar_imagen_completa(imagen=None, tipo=None, nombre=None):
 
     if imagen:
         identificacion = identificar_imagen(imagen, prompt_analisis)
+        print(identificacion)
         if not identificacion:
             return {}
 
@@ -73,5 +74,6 @@ def analizar_imagen_completa(imagen=None, tipo=None, nombre=None):
     )
 
     informacion = obtener_informacion(prompt)
+    print(informacion)
 
     return informacion
