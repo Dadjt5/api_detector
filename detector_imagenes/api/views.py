@@ -8,6 +8,9 @@ import traceback
 load_dotenv()
 
 
+class Despertar(APIView):
+    def get(self, request):
+        return Response(status=status.HTTP_200_OK)
 
 class AnalizarImagenView(APIView):
     def post(self, request):
