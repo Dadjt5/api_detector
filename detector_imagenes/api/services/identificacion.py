@@ -30,17 +30,17 @@ PROMPTS = {
 
     "recetas": prompt_receta,
 
-    "edificio_rascacielos": prompt_edificio_rascacielos,
-    "edificio_religioso": prompt_edificio_religioso,
-    "edificio_otro": prompt_edificio_otro,
+    "edificios_rascacielos": prompt_edificio_rascacielos,
+    "edificios_religiosos": prompt_edificio_religioso,
+    "edificios_otros": prompt_edificio_otro,
 
-    "simbolo_historico": prompt_simbolo_historico,
-    "escultura_historica": prompt_escultura_historica,
+    "simbolos_historicos": prompt_simbolo_historico,
+    "esculturas_historicas": prompt_escultura_historica,
     
-    "cuadro": prompt_cuadro,
-    "escultura": prompt_escultura,
+    "cuadros": prompt_cuadro,
+    "esculturas": prompt_escultura,
     
-    "objeto": prompt_objeto
+    "objetos": prompt_objeto
 }
 
 
@@ -49,7 +49,6 @@ def analizar_imagen_completa(imagen=None, tipo=None, nombre=None):
 
     if imagen:
         identificacion = identificar_imagen(imagen, prompt_analisis)
-        print(identificacion)
         if not identificacion:
             return {}
 
