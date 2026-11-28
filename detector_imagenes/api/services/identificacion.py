@@ -9,7 +9,6 @@ from ..prompt.prompt_mineral import prompt_mineral
 
 from ..prompt.prompt_receta import prompt_receta
 
-from ..prompt.prompt_edificio_rascacielos import prompt_edificio_rascacielos
 from ..prompt.prompt_edificio_religioso import prompt_edificio_religioso
 from ..prompt.prompt_edificio_otro import prompt_edificio_otro
 
