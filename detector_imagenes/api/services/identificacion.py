@@ -1,5 +1,7 @@
 
-from .Cloudflare import identificar_imagen, obtener_informacion
+import Cloudflare as cf
+import Groq as gq
+import OpenRouter as opr
 
 from ..prompt.prompt_analisis import prompt_analisis
 
@@ -44,15 +46,40 @@ PROMPTS = {
 }
 
 
-def analizar_imagen_completa(imagen=None, tipo=None, nombre=None):
-    identificacion = None
+def analizar_imagen_completa(imagen=None, type=None, name=None):
+    identificacion = []
 
     if imagen:
-        identificacion = identificar_imagen(imagen, prompt_analisis)
-        if not identificacion:
-            return {}
+        identificacion[0] = cf.identificar_imagen(imagen, prompt_analisis)
+        identificacion[1] = opr.identificar_imagen(imagen, prompt_analisis)
+        identificacion[2] = gq.identificar_imagen(imagen, prompt_analisis)
 
-        tipo = identificacion.get("tipo")
+        listado_nombres = {}
+        listado_tipos = {}
+        for ident in identificacion:
+            print(ident)
+
+            if ident:
+                tipo = ident.get("tipo")
+                nombre = ident.get("name")
+                confianza = ident.get("confidence")
+
+                if tipo not in listado_tipos:
+                    listado_tipos[tipo] = confianza
+                else:
+                    listado_tipos[tipo] += confianza
+
+                if nombre not in listado_nombres:
+                    listado_tipos[nombre] = confianza
+                else:
+                    listado_tipos[nombre] += confianza
+
+        tipos_ordenados = dict(sorted(listado_tipos.items(), key=lambda x: x[1], reverse=True))
+        nombre_ordenados = dict(sorted(listado_nombres.items(), key=lambda x: x[1], reverse=True))
+
+        tipo = tipos_ordenados.keys[0]
+        nombre = nombre_ordenados.keys[0]
+        confianza = max(tipos_ordenados.values[0], nombre_ordenados.values[0])
 
     if not tipo:
         return {}
@@ -61,18 +88,12 @@ def analizar_imagen_completa(imagen=None, tipo=None, nombre=None):
     if not prompt_seleccionado:
         return {}
 
-    if identificacion:
-        nombre = identificacion.get("name", "")
-        confianza = identificacion.get("confidence", 0)
-    else:
-        confianza = 100
-
     prompt = prompt_seleccionado.format(
         nombre=nombre or "",
         confianza=confianza
     )
 
-    informacion = obtener_informacion(prompt)
+    informacion = cf.obtener_informacion(prompt)
     print(informacion)
 
     return informacion
