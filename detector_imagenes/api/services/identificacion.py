@@ -1,7 +1,8 @@
 
-import Cloudflare as cf
-import Groq as gq
-import OpenRouter as opr
+from .Cloudflare import identificar_imagen as cf_identificar_imagen
+from .Cloudflare import obtener_informacion
+from .Groq import identificar_imagen as gq_identificar_imagen
+from .OpenRouter import identificar_imagen as opr_identificar_imagen
 
 from ..prompt.prompt_analisis import prompt_analisis
 
@@ -50,9 +51,9 @@ def analizar_imagen_completa(imagen=None, type=None, name=None):
     identificacion = []
 
     if imagen:
-        identificacion[0] = cf.identificar_imagen(imagen, prompt_analisis)
-        identificacion[1] = opr.identificar_imagen(imagen, prompt_analisis)
-        identificacion[2] = gq.identificar_imagen(imagen, prompt_analisis)
+        identificacion[0] = cf_identificar_imagen(imagen, prompt_analisis)
+        identificacion[1] = opr_identificar_imagen(imagen, prompt_analisis)
+        identificacion[2] = gq_identificar_imagen(imagen, prompt_analisis)
 
         listado_nombres = {}
         listado_tipos = {}
@@ -93,7 +94,7 @@ def analizar_imagen_completa(imagen=None, type=None, name=None):
         confianza=confianza
     )
 
-    informacion = cf.obtener_informacion(prompt)
+    informacion = obtener_informacion(prompt)
     print(informacion)
 
     return informacion
