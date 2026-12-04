@@ -10,8 +10,8 @@ load_dotenv()
 
 URL = "https://openrouter.ai/api/v1/chat/completions"
 
-MODEL_TEXTO = "particle-ai/particle-1:free"
-MODEL_IMAGEN = "particle-ai/particle-1:free"
+MODEL_TEXTO = "google/gemma-4-26b-a4b-it:free"
+MODEL_IMAGEN = "google/gemma-4-26b-a4b-it:free"
 
 
 def identificar_imagen(imagen, prompt):
