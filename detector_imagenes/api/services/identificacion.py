@@ -51,9 +51,9 @@ def analizar_imagen_completa(imagen=None, type=None, name=None):
     identificacion = []
 
     if imagen:
-        identificacion[0] = cf_identificar_imagen(imagen, prompt_analisis)
-        identificacion[1] = opr_identificar_imagen(imagen, prompt_analisis)
-        identificacion[2] = gq_identificar_imagen(imagen, prompt_analisis)
+        identificacion.append(cf_identificar_imagen(imagen, prompt_analisis))
+        identificacion.append(opr_identificar_imagen(imagen, prompt_analisis))
+        identificacion.append(gq_identificar_imagen(imagen, prompt_analisis))
 
         listado_nombres = {}
         listado_tipos = {}
