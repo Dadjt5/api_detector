@@ -47,40 +47,67 @@ PROMPTS = {
 }
 
 
+import io
+
+def _identificar_seguro(funcion, image_bytes, prompt, etiqueta):
+    """Llama a un proveedor con su propio archivo en memoria. Si falla, devuelve None."""
+    try:
+        return funcion(io.BytesIO(image_bytes), prompt)
+    except Exception as e:
+        print(f"[{etiqueta}] falló: {e}")
+        return None
+
+
 def analizar_imagen_completa(imagen=None, type=None, name=None):
-    identificacion = []
+    tipo = type
+    nombre = name
+    confianza = None
 
     if imagen:
-        identificacion.append(cf_identificar_imagen(imagen, prompt_analisis))
-        identificacion.append(opr_identificar_imagen(imagen, prompt_analisis))
-        identificacion.append(gq_identificar_imagen(imagen, prompt_analisis))
+        if hasattr(imagen, "read"):
+            try:
+                imagen.seek(0)
+            except Exception:
+                pass
+            image_bytes = imagen.read()
+        else:
+            image_bytes = imagen
 
-        listado_nombres = {}
-        listado_tipos = {}
+        if not image_bytes:
+            raise Exception("La imagen llegó vacía")
+
+        identificacion = [
+            _identificar_seguro(cf_identificar_imagen, image_bytes, prompt_analisis, "Cloudflare"),
+            _identificar_seguro(opr_identificar_imagen, image_bytes, prompt_analisis, "OpenRouter"),
+            _identificar_seguro(gq_identificar_imagen, image_bytes, prompt_analisis, "Groq"),
+        ]
+
+        votos_tipo, conteo_tipo, votos_nombre = {}, {}, {}
+
         for ident in identificacion:
             print(ident)
+            if not ident:
+                continue
 
-            if ident:
-                tipo = ident.get("tipo")
-                nombre = ident.get("name")
-                confianza = ident.get("confidence")
+            t = ident.get("tipo")
+            n = ident.get("name")
+            try:
+                c = float(ident.get("confidence") or 0)
+            except (TypeError, ValueError):
+                c = 0
 
-                if tipo not in listado_tipos:
-                    listado_tipos[tipo] = confianza
-                else:
-                    listado_tipos[tipo] += confianza
+            if t:
+                votos_tipo[t] = votos_tipo.get(t, 0) + c
+                conteo_tipo[t] = conteo_tipo.get(t, 0) + 1
+            if n:
+                votos_nombre[n] = votos_nombre.get(n, 0) + c
 
-                if nombre not in listado_nombres:
-                    listado_tipos[nombre] = confianza
-                else:
-                    listado_tipos[nombre] += confianza
+        if not votos_tipo:
+            return {}
 
-        tipos_ordenados = dict(sorted(listado_tipos.items(), key=lambda x: x[1], reverse=True))
-        nombre_ordenados = dict(sorted(listado_nombres.items(), key=lambda x: x[1], reverse=True))
-
-        tipo = tipos_ordenados.keys[0]
-        nombre = nombre_ordenados.keys[0]
-        confianza = max(tipos_ordenados.values[0], nombre_ordenados.values[0])
+        tipo = max(votos_tipo, key=votos_tipo.get)
+        nombre = max(votos_nombre, key=votos_nombre.get) if votos_nombre else ""
+        confianza = round(votos_tipo[tipo] / conteo_tipo[tipo], 1)  # media, nunca > 100
 
     if not tipo:
         return {}
@@ -91,10 +118,9 @@ def analizar_imagen_completa(imagen=None, type=None, name=None):
 
     prompt = prompt_seleccionado.format(
         nombre=nombre or "",
-        confianza=confianza
+        confianza=confianza if confianza is not None else ""
     )
 
     informacion = obtener_informacion(prompt)
     print(informacion)
-
     return informacion
