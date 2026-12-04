@@ -10,8 +10,8 @@ load_dotenv()
 
 URL = "https://openrouter.ai/api/v1/chat/completions"
 
-MODEL_TEXTO = "nvidia/nemotron-3-ultra-550b-a55b:free"
-MODEL_IMAGEN = "nvidia/nemotron-3-ultra-550b-a55b:free"
+MODEL_TEXTO = "nvidia/nemotron-3.5-super-vl:free"
+MODEL_IMAGEN = "nvidia/nemotron-3.5-super-vl:free"
 
 
 def identificar_imagen(imagen, prompt):
