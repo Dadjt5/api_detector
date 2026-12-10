@@ -28,7 +28,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido:
   "uso": "Uso principal del edificio",
   "estilo_arquitectonico": "Estilo arquitectónico",
   "materiales": "Materiales principales",
-  "dato_interesante": "Dato curioso o relevante"
+  "dato_interesante": "Dato curioso o relevante",
+  "confidence": "confianza del analisis realizado"
 }}
 
 Si un dato no puede determinarse de forma fiable,

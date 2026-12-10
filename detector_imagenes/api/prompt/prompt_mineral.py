@@ -56,7 +56,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido:
   "formacion": "",
   "yacimientos": "",
   "usos": "",
-  "dato_interesante": ""
+  "dato_interesante": "",
+  "confidence": "confianza del analisis realizado"
 }}
 
 Indicaciones:

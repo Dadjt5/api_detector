@@ -55,7 +55,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido:
   "reproduccion": "",
   "usos": "",
   "estado_conservacion": "",
-  "dato_interesante": ""
+  "dato_interesante": "",
+  "confidence": "confianza del analisis realizado"
 }}
 
 Indicaciones:

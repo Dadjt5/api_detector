@@ -59,7 +59,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido:
     "comportamiento": "",
     "reproduccion": "",
     "estado_conservacion": "",
-    "dato_interesante": ""
+    "dato_interesante": "",
+    "confidence": "confianza del analisis realizado"
 }}
 
 Si un dato no puede determinarse de forma fiable,

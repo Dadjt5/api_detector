@@ -38,6 +38,7 @@ Formato obligatorio:
     "tipo": "recetas",
     "category": "Categoría",
     "numero_personas": 0,
+    "confidence": "confianza del analisis realizado"
     "ingredientes": [
         {{
             "nombre": "Nombre del ingrediente",

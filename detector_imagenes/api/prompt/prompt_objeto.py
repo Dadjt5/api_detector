@@ -28,7 +28,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido:
   "dimensiones": "Tamaño o dimensiones aproximadas",
   "ubicacion": "Lugar donde se conserva actualmente",
   "relevancia": "Importancia histórica, cultural o tecnológica",
-  "dato_interesante": "Dato curioso o relevante"
+  "dato_interesante": "Dato curioso o relevante",
+  "confidence": "confianza del analisis realizado"
 }}
 
 Si un dato no puede determinarse de forma fiable,

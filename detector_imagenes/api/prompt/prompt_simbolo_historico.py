@@ -26,7 +26,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido:
   "uso": "Cómo y dónde se utilizaba",
   "material": "Material o soporte, si corresponde",
   "relevancia": "Importancia histórica o cultural",
-  "dato_interesante": "Dato curioso o relevante"
+  "dato_interesante": "Dato curioso o relevante",
+  "confidence": "confianza del analisis realizado"
 }}
 
 Si un dato no puede determinarse de forma fiable,

@@ -27,7 +27,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido:
   "estilo_artistico": "Estilo artístico",
   "contexto_historico": "Contexto histórico de creación",
   "significado": "Significado o representación",
-  "dato_interesante": "Dato curioso o relevante"
+  "dato_interesante": "Dato curioso o relevante",
+  "confidence": "confianza del analisis realizado"
 }}
 
 Si un dato no puede determinarse de forma fiable,
