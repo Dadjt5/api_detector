@@ -49,7 +49,7 @@ def identificar_imagen(imagen, prompt):
                     ]
                 }
             ],
-            "max_tokens": 500
+            "max_tokens": 2000
         }
 
         # Petición a OpenRouter
