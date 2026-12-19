@@ -38,7 +38,7 @@ class AnalizarImagenView(APIView):
             )
 
 
-class ValorarAnalisisVIew(APIView):
+class ValorarAnalisisView(APIView):
     def post(self, request):
         valoracion = request.data.get("valoracion")
         analisis_realizado = request.data.get("analisis_realizado")
