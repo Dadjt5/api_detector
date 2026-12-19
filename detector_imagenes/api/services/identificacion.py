@@ -129,6 +129,8 @@ def analizar_imagen_completa(imagen=None, type=None, name=None):
         if not votos_validos:
             return {}
 
+        print(votos_validos)
+
         # --------------------------------------------------------------
         # 4. VOTACIÓN DEL TIPO: peso = fiabilidad * confianza
         # Una IA con mucha fiabilidad histórica y mucha confianza pesa más.
