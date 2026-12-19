@@ -39,6 +39,7 @@ class Proveedor(models.Model):
             return None
 
     def reajustar_fiabilidad(self, valoracion, analisis_realizado):
+        print(self.nombre, valoracion, analisis_realizado, self.ultima_decision, self.fiabilidad)
         es_ok = valoracion.lower() == "ok"
         coincide = self.ultima_decision.lower() == analisis_realizado.lower()
 
@@ -48,5 +49,6 @@ class Proveedor(models.Model):
             self.fiabilidad = max(0, round(self.fiabilidad - 0.1, 2))
         elif not es_ok and coincide:
             self.fiabilidad = max(0, round(self.fiabilidad - 0.1, 2))
-        
+
+        print(self.fiabilidad)
         self.save(update_fields=["fiabilidad"])
