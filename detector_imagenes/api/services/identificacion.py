@@ -105,6 +105,7 @@ def analizar_imagen_completa(imagen=None, type=None, name=None):
 
             if not ident or not isinstance(ident, dict):
                 prov.activo = False
+                prov.save(update_fields=["activo"])
                 continue
 
             t = str(ident.get("tipo") or "").strip().lower()
@@ -121,9 +122,11 @@ def analizar_imagen_completa(imagen=None, type=None, name=None):
 
             if not t or not n:
                 prov.activo = False
+                prov.save(update_fields=["activo"])
                 continue
 
             prov.ultima_decision = n
+            prov.save(update_fields=["ultima_decision"])
             votos_validos.append((prov, t, n, c))
 
         if not votos_validos:
