@@ -39,14 +39,14 @@ class Proveedor(models.Model):
             return None
 
     def reajustar_fiabilidad(self, valoracion, analisis_realizado):
-        if valoracion.equalsIgnoreCase("ok"):
-            if self.ultima_decision.equalsIgnoreCase(analisis_realizado):
-                if self.fiabilidad < 1:
-                    self.fiabilidad += 0.1
-            else:
-                if self.fiabilidad > 0:
-                    self.fiabilidad -= 0.1
-        else:
-            if self.ultima_decision.equalsIgnoreCase(analisis_realizado):
-                if self.fiabilidad > 0:
-                    self.fiabilidad -= 0.1
+        es_ok = valoracion.lower() == "ok"
+        coincide = self.ultima_decision.lower() == analisis_realizado.lower()
+
+        if es_ok and coincide:
+            self.fiabilidad = min(1, round(self.fiabilidad + 0.1, 2))
+        elif es_ok and not coincide:
+            self.fiabilidad = max(0, round(self.fiabilidad - 0.1, 2))
+        elif not es_ok and coincide:
+            self.fiabilidad = max(0, round(self.fiabilidad - 0.1, 2))
+        
+        self.save(update_fields=["fiabilidad"])
