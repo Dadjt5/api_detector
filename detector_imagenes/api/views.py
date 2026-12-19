@@ -1,4 +1,4 @@
-from .services.identificacion import analizar_imagen_completa
+from .services.identificacion import analizar_imagen_completa, reajustar_fiabilidad
 from dotenv import load_dotenv
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -36,6 +36,17 @@ class AnalizarImagenView(APIView):
                 {"error": str(e)},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+
+
+class ValorarAnalisisVIew(APIView):
+    def post(self, request):
+        valoracion = request.data.get("valoracion")
+        analisis_realizado = request.data.get("analisis_realizado")
+
+        reajustar_fiabilidad(valoracion, analisis_realizado)
+
+        return Response(status=status.HTTP_200_OK)
+
 
 class ObtenerInformacion(APIView):
     def post(self, request):

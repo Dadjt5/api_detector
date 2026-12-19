@@ -1,8 +1,4 @@
-
-from .Cloudflare import identificar_imagen as cf_identificar_imagen
-from .Cloudflare import obtener_informacion
-from .Groq import identificar_imagen as gq_identificar_imagen
-from .OpenRouter import identificar_imagen as opr_identificar_imagen
+from ..models import Proveedor
 
 from ..prompt.prompt_analisis import prompt_analisis
 
@@ -47,15 +43,12 @@ PROMPTS = {
 }
 
 
-import io
+def reajustar_fiabilidad(valoracion, analisis_realizado):
+    for prov in Proveedor.objects.all():
+        prov.reajustar_fiabilidad(valoracion, analisis_realizado)
 
-def _identificar_seguro(funcion, image_bytes, prompt, etiqueta):
-    """Llama a un proveedor con su propio archivo en memoria. Si falla, devuelve None."""
-    try:
-        return funcion(io.BytesIO(image_bytes), prompt)
-    except Exception as e:
-        print(f"[{etiqueta}] falló: {e}")
-        return None
+
+from concurrent.futures import ThreadPoolExecutor
 
 
 def analizar_imagen_completa(imagen=None, type=None, name=None):
@@ -63,7 +56,19 @@ def analizar_imagen_completa(imagen=None, type=None, name=None):
     nombre = name
     confianza = None
 
+    # ------------------------------------------------------------------
+    # 0. PROVEEDORES
+    # Se cargan FUERA del "if imagen", porque se usan también al final
+    # ------------------------------------------------------------------
+    proveedores = []
+    for nombre_prov in ("cloudflare", "groq", "openRouter"):
+        prov, _ = Proveedor.objects.get_or_create(nombre=nombre_prov)
+        proveedores.append(prov)
+
     if imagen:
+        # --------------------------------------------------------------
+        # 1. LEER LA IMAGEN
+        # --------------------------------------------------------------
         if hasattr(imagen, "read"):
             try:
                 imagen.seek(0)
@@ -74,40 +79,96 @@ def analizar_imagen_completa(imagen=None, type=None, name=None):
             image_bytes = imagen
 
         if not image_bytes:
-            raise Exception("La imagen llegó vacía")
+            raise Exception("No llego ninguna imagen")
 
-        identificacion = [
-            _identificar_seguro(cf_identificar_imagen, image_bytes, prompt_analisis, "Cloudflare"),
-            _identificar_seguro(opr_identificar_imagen, image_bytes, prompt_analisis, "OpenRouter"),
-            _identificar_seguro(gq_identificar_imagen, image_bytes, prompt_analisis, "Groq"),
-        ]
+        # --------------------------------------------------------------
+        # 2. CONSULTAR A LAS 3 IAs EN PARALELO
+        # Devolvemos (proveedor, respuesta) para no perder quién dijo qué.
+        # Si una IA falla, devuelve None y simplemente no vota
+        # --------------------------------------------------------------
+        def consultar(prov):
+            try:
+                return prov, prov.analizar_imagen_base(image_bytes, prompt_analisis)
+            except Exception:
+                return prov, None
 
-        votos_tipo, conteo_tipo, votos_nombre = {}, {}, {}
+        with ThreadPoolExecutor(max_workers=len(proveedores)) as pool:
+            identificacion = list(pool.map(consultar, proveedores))
 
-        for ident in identificacion:
-            print(ident)
-            if not ident:
+        # --------------------------------------------------------------
+        # 3. LIMPIAR Y NORMALIZAR LOS VOTOS
+        # Cada voto válido se guarda como (proveedor, tipo, nombre, confianza).
+        # --------------------------------------------------------------
+        votos_validos = []
+
+        for prov, ident in identificacion:
+
+            if not ident or not isinstance(ident, dict):
+                prov.activo = False
                 continue
 
-            t = ident.get("tipo")
-            n = ident.get("name")
+            t = str(ident.get("tipo") or "").strip().lower()
+            n = str(ident.get("name") or "").strip().lower()
+
             try:
                 c = float(ident.get("confidence") or 0)
             except (TypeError, ValueError):
                 c = 0
 
-            if t:
-                votos_tipo[t] = votos_tipo.get(t, 0) + c
-                conteo_tipo[t] = conteo_tipo.get(t, 0) + 1
-            if n:
-                votos_nombre[n] = votos_nombre.get(n, 0) + c
+            if c > 1:
+                c = c / 100
+            c = max(0.0, min(c, 1.0))
 
-        if not votos_tipo:
+            if not t or not n:
+                prov.activo = False
+                continue
+
+            prov.ultima_decision = n
+            votos_validos.append((prov, t, n, c))
+
+        if not votos_validos:
             return {}
 
-        tipo = max(votos_tipo, key=votos_tipo.get)
-        nombre = max(votos_nombre, key=votos_nombre.get) if votos_nombre else ""
-        confianza = round(votos_tipo[tipo] / conteo_tipo[tipo], 1)  # media, nunca > 100
+        # --------------------------------------------------------------
+        # 4. VOTACIÓN DEL TIPO: peso = fiabilidad * confianza
+        # Una IA con mucha fiabilidad histórica y mucha confianza pesa más.
+        # Dos IAs que coinciden suman sus pesos.
+        # --------------------------------------------------------------
+        score_tipo = {}
+        for prov, t, n, c in votos_validos:
+            score_tipo[t] = score_tipo.get(t, 0) + prov.fiabilidad * c
+
+        tipo = max(score_tipo, key=score_tipo.get)
+
+        # --------------------------------------------------------------
+        # 5. VOTACIÓN DEL NOMBRE
+        # Solo votan las IAs que acertaron el tipo ganador. Así no puede
+        # ganar un nombre de una IA que dijo otro tipo
+        # --------------------------------------------------------------
+        score_nombre = {}
+        for prov, t, n, c in votos_validos:
+            if t == tipo and n:
+                score_nombre[n] = score_nombre.get(n, 0) + prov.fiabilidad * c
+
+        nombre = max(score_nombre, key=score_nombre.get) if score_nombre else ""
+
+        # --------------------------------------------------------------
+        # 6. CONFIANZA QUE SE MUESTRA
+        # Media ponderada por fiabilidad de las IAs que votaron el tipo ganador
+        # --------------------------------------------------------------
+        ganadoras = [(p, c) for p, t, n, c in votos_validos if t == tipo]
+        peso_total = sum(p.fiabilidad for p, _ in ganadoras)
+        if peso_total:
+            confianza = round(
+                100 * sum(p.fiabilidad * c for p, c in ganadoras) / peso_total, 1
+            )
+        else:
+            confianza = 0
+
+        # --------------------------------------------------------------
+        # 7. AQUÍ GUARDARÍAS LOS VOTOS (para el reajuste posterior)
+        # Crea un Analisis y un Voto por cada elemento de votos_validos
+        # --------------------------------------------------------------
 
     if not tipo:
         return {}
@@ -121,6 +182,17 @@ def analizar_imagen_completa(imagen=None, type=None, name=None):
         confianza=confianza if confianza is not None else ""
     )
 
-    informacion = obtener_informacion(prompt)
-    print(informacion)
-    return informacion
+    # ------------------------------------------------------------------
+    # 8. ELEGIR QUIÉN RESPONDE obtener_informacion
+    # Se ordenan de mayor a menor fiabilidad y se prueba en ese orden.
+    # Si la mejor falla (timeout, JSON inválido...), pasa a la siguiente
+    # ------------------------------------------------------------------
+    for prov in sorted(proveedores, key=lambda p: p.fiabilidad, reverse=True):
+        try:
+            informacion = prov.obtener_informacion_base(prompt)
+            if informacion:
+                return informacion
+        except Exception:
+            continue
+
+    return {}
