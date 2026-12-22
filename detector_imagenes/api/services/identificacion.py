@@ -45,7 +45,6 @@ PROMPTS = {
 
 def reajustar_fiabilidad(valoracion, analisis_realizado):
     for prov in Proveedor.objects.all():
-        print(prov.nombre, ": ", valoracion, analisis_realizado)
         prov.reajustar_fiabilidad(valoracion, analisis_realizado)
 
 
