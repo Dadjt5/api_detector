@@ -8,6 +8,8 @@ from .services.Groq import obtener_informacion as gq_obtener_informacion
 from .services.OpenRouter import identificar_imagen as opr_identificar_imagen
 from .services.OpenRouter import obtener_informacion as opr_obtener_informacion
 
+ajuste = 0.05
+
 class Proveedor(models.Model):
     nombre = models.CharField()
     fiabilidad = models.FloatField(default=0.5)
@@ -42,11 +44,12 @@ class Proveedor(models.Model):
         es_ok = valoracion.lower() == "ok"
         coincide = self.ultima_decision.lower() == analisis_realizado.lower()
 
-        if es_ok and coincide:
-            self.fiabilidad = min(1, round(self.fiabilidad + 0.1, 2))
-        elif es_ok and not coincide:
-            self.fiabilidad = max(0, round(self.fiabilidad - 0.1, 2))
-        elif not es_ok and coincide:
-            self.fiabilidad = max(0, round(self.fiabilidad - 0.1, 2))
+        if self.activo:
+            if es_ok and coincide:
+                self.fiabilidad = min(1, round(self.fiabilidad + ajuste, 2))
+            elif es_ok and not coincide:
+                self.fiabilidad = max(0, round(self.fiabilidad - ajuste, 2))
+            elif not es_ok and coincide:
+                self.fiabilidad = max(0, round(self.fiabilidad - ajuste, 2))
 
-        self.save(update_fields=["fiabilidad"])
+            self.save(update_fields=["fiabilidad"])
