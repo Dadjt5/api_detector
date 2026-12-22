@@ -72,6 +72,7 @@ Indicaciones:
 - "yacimientos": lugares o tipos de regiones donde puede encontrarse de forma natural.
 - "usos": usos conocidos en industria, construcción, joyería, tecnología u otros ámbitos.
 - "dato_interesante": un dato curioso o relevante sobre el mineral.
+- "confianza": debe ser un numero tipo 82.2 puede tener decimales pero nunca poner nada mas que la confianza sobre 100. Por ejemplo no debes poner 82.2/100, pones simplemente 82.2
 
 Si un dato no puede determinarse de forma fiable,
 deja el campo vacío pero incluyelo en el JSON a pesar de estar vacio.
