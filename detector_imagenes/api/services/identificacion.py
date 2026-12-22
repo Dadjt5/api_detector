@@ -61,7 +61,7 @@ def analizar_imagen_completa(imagen=None, type=None, name=None):
     # Se cargan FUERA del "if imagen", porque se usan también al final
     # ------------------------------------------------------------------
     proveedores = []
-    for nombre_prov in ("cloudflare", "groq", "openRouter"):
+    for nombre_prov in ("cloudflare", "groq", "groq_bis", "openRouter"):
         prov, _ = Proveedor.objects.get_or_create(nombre=nombre_prov)
         proveedores.append(prov)
 
