@@ -68,6 +68,7 @@ INDICACIONES:
   utiliza una cantidad razonable y coherente con la receta.
 - Si un dato no puede determinarse de forma fiable, deja el campo vacío,
   pero mantenlo dentro del JSON.
+- Confidence: debe ser un numero tipo 82.2 puede tener decimales pero nunca poner nada mas que la confianza sobre 100. Por ejemplo no debes poner 82.2/100, pones simplemente 82.2
 
 "numero_personas" debe ser siempre un número entero.
 
