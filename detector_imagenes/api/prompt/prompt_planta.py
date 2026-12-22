@@ -69,6 +69,7 @@ Indicaciones:
 - "usos": usos conocidos, por ejemplo ornamentales, alimentarios, medicinales o industriales.
 - "estado_conservacion": estado de conservación conocido de la planta en cuestion.
 - "dato_interesante": un dato curioso o relevante sobre la planta.
+- "confidence": debe ser un numero tipo 82.2 puede tener decimales pero nunca poner nada mas que la confianza sobre 100. Por ejemplo no debes poner 82.2/100, pones simplemente 82.2
 
 Si un dato no puede determinarse de forma fiable,
 deja el campo vacío pero incluyelo en el JSON a pesar de estar vacio.
