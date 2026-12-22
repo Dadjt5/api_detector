@@ -29,7 +29,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido:
   "estilo_arquitectonico": "Estilo arquitectónico",
   "materiales": "Materiales principales",
   "dato_interesante": "Dato curioso o relevante",
-  "confidence": "confianza del analisis realizado"
+  "confidence": "Debe ser un numero tipo 82.2 puede tener decimales pero nunca poner nada mas que la confianza sobre 100. Por ejemplo no debes poner 82.2/100, pones simplemente 82.2"
 }}
 
 Si un dato no puede determinarse de forma fiable,
