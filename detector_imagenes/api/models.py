@@ -5,6 +5,8 @@ from .services.Cloudflare import identificar_imagen as cf_identificar_imagen
 from .services.Cloudflare import obtener_informacion as cf_obtener_informacion
 from .services.Groq import identificar_imagen as gq_identificar_imagen
 from .services.Groq import obtener_informacion as gq_obtener_informacion
+from .services.Groq_bis import identificar_imagen as gq_bis_identificar_imagen
+from .services.Groq_bis import obtener_informacion as gq_bis_obtener_informacion
 from .services.OpenRouter import identificar_imagen as opr_identificar_imagen
 from .services.OpenRouter import obtener_informacion as opr_obtener_informacion
 
@@ -22,6 +24,8 @@ class Proveedor(models.Model):
                 return cf_identificar_imagen(io.BytesIO(image_bytes), prompt)
             elif self.nombre == "groq":
                 return gq_identificar_imagen(io.BytesIO(image_bytes), prompt)
+            elif self.nombre == "groq_bis":
+                return gq_bis_identificar_imagen(io.BytesIO(image_bytes), prompt)
             elif self.nombre == "openRouter":
                 return opr_identificar_imagen(io.BytesIO(image_bytes), prompt)
         except Exception as e:
@@ -34,6 +38,8 @@ class Proveedor(models.Model):
                 return cf_obtener_informacion(prompt)
             elif self.nombre == "groq":
                 return gq_obtener_informacion(prompt)
+            elif self.nombre == "groq_bis":
+                return gq_bis_obtener_informacion(prompt)
             elif self.nombre == "openRouter":
                 return opr_obtener_informacion(prompt)
         except Exception as e:
