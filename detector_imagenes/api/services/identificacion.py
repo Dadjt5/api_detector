@@ -10,6 +10,7 @@ from ..prompt.prompt_receta import prompt_receta
 
 from ..prompt.prompt_edificio_rascacielos import prompt_edificio_rascacielos
 from ..prompt.prompt_edificio_religioso import prompt_edificio_religioso
+from ..prompt.prompt_edificio_historico import prompt_edificio_historico
 from ..prompt.prompt_edificio_otro import prompt_edificio_otro
 
 from ..prompt.prompt_simbolo_historico import prompt_simbolo_historico
@@ -31,6 +32,7 @@ PROMPTS = {
 
     "edificios_rascacielos": prompt_edificio_rascacielos,
     "edificios_religiosos": prompt_edificio_religioso,
+    "edificios_historicos": prompt_edificio_historico,
     "edificios_otros": prompt_edificio_otro,
 
     "simbolos_historicos": prompt_simbolo_historico,
