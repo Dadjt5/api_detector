@@ -104,6 +104,8 @@ def analizar_imagen_completa(imagen=None, type=None, name=None):
         votos_validos = []
 
         for prov, ident in identificacion:
+            prov.activo = True
+            prov.save(update_fields=["activo"])
 
             if not ident or not isinstance(ident, dict):
                 prov.activo = False
