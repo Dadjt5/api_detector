@@ -16,9 +16,9 @@ Devuelve ÚNICAMENTE un objeto JSON válido:
 
 {{
   "name": "Nombre del cuadro",
-  "tipo": "cuadro",
+  "tipo": "cuadros",
   "descripcion": "Descripción breve de la obra",
-  "category": "Género o categoría artística",
+  "category": "Género o categoría artística, no lo dejes vacio",
   "autor": "Pintor o artista",
   "ano_creacion": "Año o periodo de creación",
   "estilo_artistico": "Movimiento o estilo artístico",
@@ -33,7 +33,6 @@ Devuelve ÚNICAMENTE un objeto JSON válido:
 
 Si un dato no puede determinarse de forma fiable,
 deja el campo vacío pero incluyelo en el JSON a pesar de estar vacio.
-Tipo es siempre cuadro.
 
 IMPORTANTE:
 - Devuelve ÚNICAMENTE el objeto JSON.
