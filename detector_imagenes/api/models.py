@@ -10,7 +10,7 @@ from .services.Groq_bis import obtener_informacion as gq_bis_obtener_informacion
 from .services.OpenRouter import identificar_imagen as opr_identificar_imagen
 from .services.OpenRouter import obtener_informacion as opr_obtener_informacion
 
-ajuste = 0.05
+ajuste = 0.01
 
 class Proveedor(models.Model):
     nombre = models.CharField()
